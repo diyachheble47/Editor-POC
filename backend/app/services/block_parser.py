@@ -4,6 +4,9 @@ The model is asked for one JSON object per line. Each line is parsed and
 sanitised here before anything reaches the editor: unknown block types,
 malformed lines and oversized text are dropped, never passed through.
 """
+#geenrate api-stream not differet api stream
+#handle on frontend simplify-prompt
+
 import json
 import re
 from typing import Optional

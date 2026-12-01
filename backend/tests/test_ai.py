@@ -545,3 +545,13 @@ def test_chat_history_keeps_only_the_newest_messages(client):  # noqa: F811
 def test_chat_refuses_a_blank_instruction(client, monkeypatch):  # noqa: F811
     monkeypatch.setenv("LITELLM_API_KEY", "x")
     assert client.post("/ai/chat", json={"instruction": "   "}).status_code == 422
+
+
+def test_a_block_the_teacher_picked_is_never_dropped_as_off_topic(client, monkeypatch):  # noqa: F811
+    import app.services.llm as svc
+
+    monkeypatch.setenv("LITELLM_API_KEY", "x")
+    # "water" never says chemistry, but a molecule was asked for by name
+    monkeypatch.setattr(svc, "text_stream", fake_model('{"type":"molecule","name":"water"}\n'))
+    res = client.post("/ai/generate", json={"type": "molecule", "prompt": "water"})
+    assert res.status_code == 200 and res.json()["block"]["type"] == "molecule"

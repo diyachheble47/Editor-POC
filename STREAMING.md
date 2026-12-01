@@ -138,7 +138,7 @@ Naya paragraph khulne se pehle `delay_ms * 4` ka pause hota hai.
 
 ## 5. Frontend: stream padhna
 
-File: `src/storage/api.ts`, function `streamServerDocument`
+File: `frontend/src/storage/api.ts`, function `streamServerDocument`
 
 Hum browser ka `EventSource` use **nahi** karte, balki `fetch` se haath se parse karte hain. Do wajah:
 
@@ -172,7 +172,7 @@ for (;;) {
 
 ## 6. Frontend: editor mein jodna
 
-### 6.1 `InitStreamPlugin` (`src/editor/plugins/InitStreamPlugin.tsx`)
+### 6.1 `InitStreamPlugin` (`frontend/src/editor/plugins/InitStreamPlugin.tsx`)
 
 Jab bhi `activeDocId` badalta hai (document khola ya switch kiya):
 
@@ -184,7 +184,7 @@ Jab bhi `activeDocId` badalta hai (document khola ya switch kiya):
    - `setEditable(true)`.
 4. Cleanup mein `abort.abort()`: document badla to purani stream band.
 
-### 6.2 `createDocumentStreamBuilder` (`src/editor/streamIntoEditor.ts`)
+### 6.2 `createDocumentStreamBuilder` (`frontend/src/editor/streamIntoEditor.ts`)
 
 Ye har event ko Lexical editor ke action mein badalta hai:
 
@@ -228,9 +228,9 @@ Ye text ki tarah type nahi ho sakte, isliye server inhe **ek poora `block` event
 | Kaam | File |
 |---|---|
 | Document stream endpoint, events todna | `backend/app/routers/documents.py` |
-| Stream padhne wale functions | `src/storage/api.ts` |
-| Event se editor banana | `src/editor/streamIntoEditor.ts` |
-| Document kholne par stream chalana | `src/editor/plugins/InitStreamPlugin.tsx` |
+| Stream padhne wale functions | `frontend/src/storage/api.ts` |
+| Event se editor banana | `frontend/src/editor/streamIntoEditor.ts` |
+| Document kholne par stream chalana | `frontend/src/editor/plugins/InitStreamPlugin.tsx` |
 | Backend tests | `backend/tests/test_api.py` (`test_document_streams_as_events`) |
 
 ## 10. Khud try karna

@@ -29,3 +29,6 @@ dist-ssr
 # Local tool state
 .claude/settings.local.json
 .trail/cache/
+
+# Vite dep cache
+.vite/

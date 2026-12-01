@@ -65,9 +65,9 @@ Three files do the work:
 
 | File | Job |
 |---|---|
-| `src/editor/speech/readAloud.ts` | **Step A.** Turns the document into pieces of text. Pure logic, easy to test. |
-| `src/editor/speech/useReadAloud.ts` | **Steps B and C.** A React hook that speaks the pieces, one after another. |
-| `src/components/ReadAloudControl.tsx` | The buttons you see in the top bar. |
+| `frontend/src/editor/speech/readAloud.ts` | **Step A.** Turns the document into pieces of text. Pure logic, easy to test. |
+| `frontend/src/editor/speech/useReadAloud.ts` | **Steps B and C.** A React hook that speaks the pieces, one after another. |
+| `frontend/src/components/ReadAloudControl.tsx` | The buttons you see in the top bar. |
 
 ## 4. Step A: turning the document into text (`readAloud.ts`)
 
@@ -204,7 +204,7 @@ function highlight(el) {
 ```
 
 The look of `.reading-now` (a soft plum background) is in
-`src/styles/read-aloud.css`. If the user prefers reduced motion, scrolling is instant
+`frontend/src/styles/read-aloud.css`. If the user prefers reduced motion, scrolling is instant
 instead of smooth.
 
 ## 7. The buttons (`ReadAloudControl.tsx`)
@@ -231,11 +231,11 @@ instead of smooth.
 
 ## 10. How it is tested
 
-`src/editor/speech/readAloud.test.ts` tests Step A (sentence splitting, skipping code,
+`frontend/src/editor/speech/readAloud.test.ts` tests Step A (sentence splitting, skipping code,
 list pauses). Step A is plain "text in, text out", so it is easy to test. The speaking
 part (Step B) needs a real browser voice, so it is checked by hand.
 
-Run the tests: `npx vitest run src/editor/speech`.
+Run the tests: `npx vitest run frontend/src/editor/speech`.
 
 ## 11. Ideas for later
 

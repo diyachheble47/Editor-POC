@@ -5,7 +5,7 @@ from typing import Optional
 from ..prompts.edit import SINGLE_BLOCK_SYSTEM
 from . import llm
 from .block_parser import parse_block_line
-from .relevance import ASKED_3D, is_relevant
+from .relevance import ASKED_3D
 from .widget_generation import make_widget
 from ..utils.logger import get_logger
 
@@ -29,10 +29,8 @@ async def generate_block(block_type: str, prompt: str, hint: str = "", current: 
             block = parse_block_line(line)
             if block is None or block["type"] != block_type:
                 continue
-            # A circuit, molecule or geometry block the request never mentions is left out.
-            if not is_relevant(block["type"], f"{prompt} {hint}"):
-                log.info("dropped off-topic %s block", block_type)
-                continue
+            # No relevance check here: the teacher picked this type, so it is never "off topic" (that check is for
+            # a whole document, to stop visuals nobody asked for).
             return block
     finally:
         await lines.aclose()  # stop asking the model as soon as one block is in hand

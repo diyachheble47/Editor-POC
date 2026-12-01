@@ -10,9 +10,9 @@ Files:
 
 | File | Kaam |
 |---|---|
-| `src/components/ReadAloudControl.tsx` | Button (UI) |
-| `src/editor/speech/useReadAloud.ts` | Bolne ka logic (React hook) |
-| `src/editor/speech/readAloud.ts` | Document se text nikalna |
+| `frontend/src/components/ReadAloudControl.tsx` | Button (UI) |
+| `frontend/src/editor/speech/useReadAloud.ts` | Bolne ka logic (React hook) |
+| `frontend/src/editor/speech/readAloud.ts` | Document se text nikalna |
 
 ---
 
@@ -447,5 +447,5 @@ Speed badli: `speakFrom(index.current)` se usi sentence se naye speed par.
 Bolne wala hissa asli browser awaaz maangta hai, isliye wo haath se check hota hai.
 
 ```
-npx vitest run src/editor/speech
+npx vitest run frontend/src/editor/speech
 ```

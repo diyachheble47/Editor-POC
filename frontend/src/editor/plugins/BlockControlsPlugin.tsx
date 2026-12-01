@@ -9,112 +9,14 @@ import {
   $isDecoratorNode,
   $isElementNode,
   $isParagraphNode,
-  $isTextNode,
 } from 'lexical'
-import { $createListItemNode, $isListItemNode, $isListNode } from '@lexical/list'
-import type { ElementNode, LexicalEditor, LexicalNode, NodeKey } from 'lexical'
+import { $createListItemNode, $isListItemNode } from '@lexical/list'
+import type { LexicalNode, NodeKey } from 'lexical'
 import { setSelectedBlockKey } from '../blockSelection'
+import { $cloneNodeShallow, $deepCloneElement, $isNestedWrapper, $unitNodes, placeOf, resolveBlockElement, unitAt } from './blockControlsHelpers'
+import type { CtrlPos } from './blockControlsHelpers'
+import { ArrowDownIcon, ArrowUpIcon, CopyIcon, GridDotsIcon, PlusIcon, TrashIcon } from './BlockControlIcons'
 import { dragLabel, dropSlot, edgeScrollSpeed, isNoopSlot, slotLineY } from './blockDrag'
-
-function $cloneNodeShallow(node: LexicalNode): LexicalNode {
-  // Each Lexical node class has a static clone method
-  const NodeClass = node.constructor as { clone: (n: LexicalNode) => LexicalNode }
-  return NodeClass.clone(node)
-}
-
-function $deepCloneElement(node: ElementNode): ElementNode {
-  const clone = $cloneNodeShallow(node) as ElementNode
-  node.getChildren().forEach(child => {
-    if ($isTextNode(child)) {
-      clone.append($cloneNodeShallow(child))
-    } else if ($isElementNode(child)) {
-      clone.append($deepCloneElement(child))
-    } else {
-      clone.append($cloneNodeShallow(child))
-    }
-  })
-  return clone
-}
-
-// Hover controls, drag, and drop only ever match a direct child of root —
-// content inside a column (ColumnsPlugin) has no drag handle. Shared by the
-// root pointer listeners and the pointer-driven drag below, which both need
-// to resolve "which top-level block is at this point" outside of a hover
-// event's own target.
-function resolveBlockElement(root: HTMLElement, target: EventTarget | null): HTMLElement | null {
-  let elem = target as HTMLElement | null
-  while (elem && elem !== root && elem.parentElement !== root) {
-    elem = elem.parentElement
-  }
-  return elem && elem !== root ? elem : null
-}
-
-interface CtrlPos {
-  top: number   // viewport-relative, center of block
-  left: number  // viewport-relative, left edge of block
-}
-
-const TEXT_BLOCK = 'p, h1, h2, h3, h4, h5, h6, li, blockquote'
-
-/** Where the controls go for `el`: level with the first line of a text block, near the top of a tall one. */
-function controlTopFor(el: HTMLElement): number {
-  const rect = el.getBoundingClientRect()
-  if (el.matches(TEXT_BLOCK)) {
-    const style = getComputedStyle(el)
-    const lh = parseFloat(style.lineHeight)
-    const line = Number.isFinite(lh) ? lh : parseFloat(style.fontSize) * 1.5
-    return rect.top + (parseFloat(style.paddingTop) || 0) + line / 2
-  }
-  return rect.top + Math.min(rect.height / 2, 24)
-}
-
-/** The controls stay in one column: at the left edge of the top-level block (a list item uses its list's edge). */
-function placeOf(editor: LexicalEditor, el: HTMLElement): CtrlPos {
-  const root = editor.getRootElement()
-  const edge = (root ? resolveBlockElement(root, el) : null) ?? el
-  return { top: controlTopFor(el), left: edge.getBoundingClientRect().left }
-}
-
-/** A list item that only holds a nested list: it belongs to the item before it, so it is never a block of its own. */
-function $isNestedWrapper(node: LexicalNode | null): boolean {
-  return !!node && $isListItemNode(node) && node.getChildrenSize() === 1 && $isListNode(node.getFirstChild())
-}
-
-/** The nodes that move, copy and go together: a list item and the nested list under it. */
-function $unitNodes(node: LexicalNode): LexicalNode[] {
-  if (!$isListItemNode(node)) return [node]
-  const next = node.getNextSibling()
-  return next && $isNestedWrapper(next) ? [node, next] : [node]
-}
-
-/** The block under the pointer: one list item inside a list, otherwise the top-level block. */
-function unitAt(editor: LexicalEditor, root: HTMLElement, target: EventTarget | null, y: number): { key: NodeKey; el: HTMLElement } | null {
-  const top = resolveBlockElement(root, target)
-  if (!top) return null
-  if (top.tagName === 'UL' || top.tagName === 'OL') {
-    let hit: HTMLElement | null = null
-    for (const li of Array.from(top.querySelectorAll<HTMLElement>('li'))) {
-      if (li.classList.contains('editor-listitem-nested')) continue
-      const r = li.getBoundingClientRect()
-      if (y >= r.top && y <= r.bottom) hit = li
-    }
-    if (!hit) return null
-    const el: HTMLElement = hit
-    let key: NodeKey | null = null
-    editor.read(() => {
-      const n = $getNearestNodeFromDOMNode(el)
-      if (n && $isListItemNode(n)) key = n.getKey()
-    })
-    return key ? { key, el } : null
-  }
-  let key: NodeKey | null = null
-  editor.getEditorState().read(() => {
-    for (const child of $getRoot().getChildren()) {
-      if (editor.getElementByKey(child.getKey()) === top) { key = child.getKey(); break }
-    }
-  })
-  return key ? { key, el: top } : null
-}
 
 export function BlockControlsPlugin() {
   const [editor] = useLexicalComposerContext()
@@ -775,64 +677,5 @@ export function BlockControlsPlugin() {
       )}
     </>,
     document.body,
-  )
-}
-
-/* ── Inline SVG icons ─────────────────────────────────────────── */
-
-function GridDotsIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-      <circle cx="3.5" cy="3" r="1.1" />
-      <circle cx="8.5" cy="3" r="1.1" />
-      <circle cx="3.5" cy="6" r="1.1" />
-      <circle cx="8.5" cy="6" r="1.1" />
-      <circle cx="3.5" cy="9" r="1.1" />
-      <circle cx="8.5" cy="9" r="1.1" />
-    </svg>
-  )
-}
-
-function PlusIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <line x1="6" y1="1.5" x2="6" y2="10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <line x1="1.5" y1="6" x2="10.5" y2="6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function CopyIcon({ className }: { className?: string }) {
-  return (
-    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" className={className} aria-hidden="true">
-      <rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M2 9V2a1 1 0 0 1 1-1h7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function ArrowUpIcon({ className }: { className?: string }) {
-  return (
-    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" className={className} aria-hidden="true">
-      <polyline points="3,8 6.5,4 10,8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function ArrowDownIcon({ className }: { className?: string }) {
-  return (
-    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" className={className} aria-hidden="true">
-      <polyline points="3,5 6.5,9 10,5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function TrashIcon({ className }: { className?: string }) {
-  return (
-    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" className={className} aria-hidden="true">
-      <polyline points="2,3.5 11,3.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-      <path d="M5 3.5V2.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1" stroke="currentColor" strokeWidth="1.3" />
-      <rect x="3.5" y="4" width="6" height="7" rx="1" stroke="currentColor" strokeWidth="1.3" />
-    </svg>
   )
 }

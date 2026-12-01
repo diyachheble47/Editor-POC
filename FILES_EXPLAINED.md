@@ -44,10 +44,10 @@ this codebase:
 
 ## Entry Point & Shell
 
-### `src/main.tsx`
+### `frontend/src/main.tsx`
 Standard Vite/React 18 bootstrap. `createRoot(...).render(<StrictMode><App/></StrictMode>)`. Nothing Lexical-related — just hands off to `App`.
 
-### `src/App.tsx`
+### `frontend/src/App.tsx`
 Pure composition root, no state, no props:
 ```
 .app (flex column, full height)
@@ -57,14 +57,14 @@ Pure composition root, no state, no props:
 ```
 This is where you'd add anything that isn't the editor itself (a header, a save button, etc.) later.
 
-### `src/editor/EditorConfig.ts`
+### `frontend/src/editor/EditorConfig.ts`
 Not a component — a plain exported object, `editorConfig: InitialConfigType`, consumed by `LexicalComposer`. The field that matters most:
 ```ts
 nodes: [HeadingNode, Model3DNode, EquationNode]
 ```
 This is a registry. `ParagraphNode`/`TextNode` are built into Lexical core and don't need listing. Any OTHER node type — including our own — must be in this array, or calling `$createHeadingNode()` / `$createModel3DNode()` / `$createEquationNode()` anywhere in the app throws at runtime. `theme` maps Lexical's internal semantic keys (`paragraph`, `heading.h1`, `heading.h2`) to our own CSS class names — Lexical applies these as `className` on the DOM element it creates for that node type, during its own reconciliation, not via React.
 
-### `src/editor/Editor.tsx`
+### `frontend/src/editor/Editor.tsx`
 ```tsx
 <LexicalComposer initialConfig={editorConfig}>
   <div className="editor-layout">
@@ -94,7 +94,7 @@ This is a registry. `ParagraphNode`/`TextNode` are built into Lexical core and d
 
 ## Slash Command & Toolbar (the two ways to insert a block)
 
-### `src/editor/SlashCommandPlugin.tsx`
+### `frontend/src/editor/SlashCommandPlugin.tsx`
 - `useState<string | null>(null)` → `queryString`, the text typed after `/`.
 - Uses Lexical's official `useBasicTypeaheadTriggerMatch('/', { minLength: 0 })` — returns a matcher function. That matcher, plus our `options` array, get handed to `<LexicalTypeaheadMenuPlugin>` (official). Internally, that component listens for selection/text changes, runs the matcher against text immediately before the caret, and if it matches, computes an anchor DOM position and calls our `menuRenderFn` render-prop.
 - `options` is a `useMemo(() => [...], [editor, queryString])` building four `SlashCommandOption` instances — a small class extending Lexical's own `MenuOption` base (required so each option has a stable `.key` the typeahead plugin can track). Filtering by `queryString` is just an array `.filter()` on `.title`.
@@ -104,7 +104,7 @@ This is a registry. `ParagraphNode`/`TextNode` are built into Lexical core and d
 - `onSelectOption` (a `useCallback`, passed to the typeahead plugin) runs in its **own** `editor.update()`: removes the leftover `/query` text node, calls `selectedOption.onSelect()` (which opens **another**, nested `editor.update()` — Lexical just batches nested updates into the same transaction), then `closeMenu()`.
 - Rendering: `menuRenderFn` receives `anchorElementRef` (a DOM node positioned right at the `/`) and uses `createPortal(<ul>...</ul>, anchorElementRef.current)` — the actual `<li>` DOM output is portaled to sit exactly under the cursor, while the component's own React state/hooks stay right here in `SlashCommandPlugin`.
 
-### `src/editor/Toolbar.tsx`
+### `frontend/src/editor/Toolbar.tsx`
 No local state. `insertModel3D`/`insertEquation` both follow:
 ```ts
 editor.update(() => {
@@ -122,7 +122,7 @@ Why the extra branch: clicking a button **outside** the contentEditable moves DO
 
 ## AI Streaming
 
-### `src/editor/StreamPlugin.tsx`
+### `frontend/src/editor/StreamPlugin.tsx`
 - `useState('')` → `prompt` (controlled input). `useState(false)` → `isStreaming`.
 - `buildMockReply(prompt)` and `chunkText(text, size)` are **pure functions defined outside the component** — they don't touch React or Lexical, so there's no reason for them to be hooks or live inside the component closure.
 - `startStreaming()`:
@@ -137,7 +137,7 @@ Why the extra branch: clicking a button **outside** the contentEditable moves DO
 
 Both custom blocks follow an identical shape. Understanding one means understanding both.
 
-### `src/editor/nodes/Model3DNode.tsx`
+### `frontend/src/editor/nodes/Model3DNode.tsx`
 - `class Model3DNode extends DecoratorNode<React.ReactElement>` — the generic parameter is the return type `decorate()` must produce.
 - Instance fields `__src`, `__fileName` (double-underscore is just Lexical's own naming convention for node data, not a language feature).
 - `static getType()` → `'model3d'`. The tag Lexical uses in serialized JSON and internal routing.
@@ -150,7 +150,7 @@ Both custom blocks follow an identical shape. Understanding one means understand
 - `Model3DComponent` — a plain function component (no state of its own beyond the uncontrolled `<input type="file">`). `handleFileChange` reads the picked file via `FileReader.readAsDataURL`; in `.onload`, wraps the write in `editor.update(() => { const node = $getModel3DNodeByKey(nodeKey); node?.setModel(dataUrl, file.name) })` — re-fetching by key again, since the async callback fires after who-knows-how-many other updates may have happened.
 - Renders either the empty file-picker state, or `<model-viewer>` (a real Web Component from `@google/model-viewer`, imported purely for its `customElements.define(...)` side effect) inside a `.model3d-viewport` wrapper that uses CSS `aspect-ratio` + absolute positioning — this specific structure exists because giving `<model-viewer>` a fixed pixel height previously caused some models to render cropped; the aspect-ratio box was the fix.
 
-### `src/editor/nodes/EquationNode.tsx`
+### `frontend/src/editor/nodes/EquationNode.tsx`
 Same `DecoratorNode` skeleton, one field: `__equation: string`.
 - `EquationComponent` has exactly one piece of local state: `useState<boolean>` → `isEditing`.
   - **Editing:** renders `<EquationEditorPanel initialValue={...} onSave={save} onCancel={...}/>` and delegates *everything* to it. This file has zero knowledge of toolbars, validation, or balancing.
@@ -160,7 +160,7 @@ Same `DecoratorNode` skeleton, one field: `__equation: string`.
 
 ---
 
-## `src/editor/EquationEditorPanel.tsx` — the actual equation UI
+## `frontend/src/editor/EquationEditorPanel.tsx` — the actual equation UI
 
 Deliberately imports **nothing** from `lexical` or `@lexical/react` — only from `./chemistry/*` and `katex`. It could be lifted into a non-Lexical app unchanged. It only talks to the outside world via two props: `onSave(value: string)` and `onCancel()`.
 
@@ -186,7 +186,7 @@ This is **debounced validation** — every keystroke resets the timer via the cl
 
 ---
 
-## `src/editor/chemistry/*` — plain TypeScript, zero React/Lexical
+## `frontend/src/editor/chemistry/*` — plain TypeScript, zero React/Lexical
 
 This whole folder is intentionally framework-agnostic. Data flows one direction: raw text in, structured/validated data out.
 
@@ -209,10 +209,10 @@ This whole folder is intentionally framework-agnostic. Data flows one direction:
 
 ---
 
-## `src/model-viewer.d.ts`
+## `frontend/src/model-viewer.d.ts`
 Not runtime code — a TypeScript ambient declaration merging `<model-viewer>` into the global `JSX.IntrinsicElements` interface so it type-checks with the specific attributes we use. Deleting it changes nothing at runtime, only whether `Model3DNode.tsx` compiles.
 
-## `src/index.css` / `src/App.css`
+## `frontend/src/index.css` / `frontend/src/App.css`
 One layout detail worth knowing if you touch this: the full-screen layout chain (`.app` → `.app-body` → `.editor-layout` → `.editor-main` → `.editor-shell`) needs **explicit `min-height: 0`** on every flex container in that chain. Browsers default a flex item's minimum height to its own content size, which silently overrides `flex: 1` in a nested chain and makes the page taller than the viewport instead of exactly filling it.
 
 ---

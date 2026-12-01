@@ -4,7 +4,7 @@
 import type { ComponentType } from 'react'
 import {
   Atom, Box, CalendarClock, ClipboardCheck, FileUp, GraduationCap, MonitorPlay, NotebookPen, Shapes, Brackets, ChartLine, CircuitBoard, Code, CodeXml, Columns2, Columns3,
-  FileCode, File as FileIcon, FlaskConical, Folders, Heading1, Heading2, Heading3, Image as ImageIcon, Info, List,
+  FileCode, File as FileIcon, FlaskConical, Folders, Image as ImageIcon, Info, List,
   ListOrdered, Minus, Network, PanelTop, PenLine, Pilcrow, Quote, Sheet, Sigma, Sparkles, Square, Table,
   TableOfContents, Video, Volume2, Workflow,
 } from 'lucide-react'

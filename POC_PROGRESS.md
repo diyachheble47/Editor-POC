@@ -104,15 +104,15 @@ not just raw HTML that we're managing ourselves.
 
 ### Files Changed
 
-- `src/editor/EditorConfig.ts` — the Lexical `initialConfig`: registers
+- `frontend/src/editor/EditorConfig.ts` — the Lexical `initialConfig`: registers
   node types (`HeadingNode`), sets an error handler, and defines CSS class
   names for Lexical's theming system.
-- `src/editor/Editor.tsx` — sets up `LexicalComposer` and the core
+- `frontend/src/editor/Editor.tsx` — sets up `LexicalComposer` and the core
   plugins (`RichTextPlugin`, `HistoryPlugin`, `OnChangePlugin`). This is
   the file that proves "Lexical is the foundation."
-- `src/App.tsx` — simplified to just render the `<Editor />` (removed the
+- `frontend/src/App.tsx` — simplified to just render the `<Editor />` (removed the
   default Vite/React starter page).
-- `src/App.css`, `src/index.css` — minimal styling for the editor box;
+- `frontend/src/App.css`, `frontend/src/index.css` — minimal styling for the editor box;
   removed the default Vite template styling.
 
 ### Verified
@@ -170,11 +170,11 @@ node types — not by manipulating HTML directly.
 
 ### Files Changed
 
-- `src/editor/SlashCommandPlugin.tsx` — new file. Defines the slash menu
+- `frontend/src/editor/SlashCommandPlugin.tsx` — new file. Defines the slash menu
   options (Text, Heading) and what each one does to the document.
-- `src/editor/Editor.tsx` — added `<SlashCommandPlugin />` alongside the
+- `frontend/src/editor/Editor.tsx` — added `<SlashCommandPlugin />` alongside the
   other plugins.
-- `src/App.css` — added styling for the floating slash menu (`.slash-menu`).
+- `frontend/src/App.css` — added styling for the floating slash menu (`.slash-menu`).
 
 ### Verified
 
@@ -191,10 +191,10 @@ description, and the menu has a "BASIC BLOCKS" section header — matching
 how Notion's `/` menu looks. This is a UI-only change: the Lexical parts
 underneath (`LexicalTypeaheadMenuPlugin`, `$setBlocksType`) are unchanged.
 
-- `src/editor/SlashCommandPlugin.tsx` — each option now carries an
+- `frontend/src/editor/SlashCommandPlugin.tsx` — each option now carries an
   `icon` and `description`, and the menu is rendered as a card with an
   icon box + title/description per row instead of a plain list.
-- `src/App.css` — restyled `.slash-menu` to look like Notion's popup
+- `frontend/src/App.css` — restyled `.slash-menu` to look like Notion's popup
   (section heading, icon boxes, title/description layout).
 
 ---
@@ -243,15 +243,15 @@ document, not to render 3D graphics.
 
 ### Files Changed
 
-- `src/editor/nodes/Model3DNode.tsx` — new file. The `Model3DNode` class
+- `frontend/src/editor/nodes/Model3DNode.tsx` — new file. The `Model3DNode` class
   and the `Model3DComponent` React component (file picker + `<model-viewer>`).
-- `src/editor/EditorConfig.ts` — registered `Model3DNode` in the `nodes`
+- `frontend/src/editor/EditorConfig.ts` — registered `Model3DNode` in the `nodes`
   list so Lexical is allowed to create it.
-- `src/editor/SlashCommandPlugin.tsx` — added the "3D Model" option.
-- `src/model-viewer.d.ts` — new file. Tells TypeScript that
+- `frontend/src/editor/SlashCommandPlugin.tsx` — added the "3D Model" option.
+- `frontend/src/model-viewer.d.ts` — new file. Tells TypeScript that
   `<model-viewer>` is a valid HTML tag (it's a plain Web Component, not a
   React component, so TypeScript doesn't know about it by default).
-- `src/App.css` — styling for the 3D model block.
+- `frontend/src/App.css` — styling for the 3D model block.
 
 ### Verified
 
@@ -296,11 +296,11 @@ be as small as "one string + how to display/edit it."
 
 ### Files Changed
 
-- `src/editor/nodes/EquationNode.tsx` — new file. The `EquationNode`
+- `frontend/src/editor/nodes/EquationNode.tsx` — new file. The `EquationNode`
   class and `EquationComponent` (click-to-edit text block).
-- `src/editor/EditorConfig.ts` — registered `EquationNode`.
-- `src/editor/SlashCommandPlugin.tsx` — added the "Equation" option.
-- `src/App.css` — styling for the equation block and its edit input.
+- `frontend/src/editor/EditorConfig.ts` — registered `EquationNode`.
+- `frontend/src/editor/SlashCommandPlugin.tsx` — added the "Equation" option.
+- `frontend/src/App.css` — styling for the equation block and its edit input.
 
 ### Verified
 
@@ -356,11 +356,11 @@ where the text chunks come from.
 
 ### Files Changed
 
-- `src/editor/StreamPlugin.tsx` — new file. Splits a mocked response into
+- `frontend/src/editor/StreamPlugin.tsx` — new file. Splits a mocked response into
   chunks and streams them into a new paragraph via `editor.update()`,
   with a button to trigger it.
-- `src/editor/Editor.tsx` — added `<StreamPlugin />`.
-- `src/App.css` — styling for the "Stream AI Text" button.
+- `frontend/src/editor/Editor.tsx` — added `<StreamPlugin />`.
+- `frontend/src/App.css` — styling for the "Stream AI Text" button.
 
 ### Verified
 
@@ -387,8 +387,8 @@ driven by your input instead of a hardcoded string.
   `editor.update()` appending chunks to a paragraph. Only the *content*
   being streamed changed (built from your prompt instead of a fixed
   string), not how it reaches the document.
-- File changed: `src/editor/StreamPlugin.tsx` (added the prompt input
-  and `buildMockReply()`), `src/App.css` (`.stream-bar` styling).
+- File changed: `frontend/src/editor/StreamPlugin.tsx` (added the prompt input
+  and `buildMockReply()`), `frontend/src/App.css` (`.stream-bar` styling).
 
 ### 2. Fixed the 3D model getting cropped
 
@@ -402,7 +402,7 @@ ratio (4:3) instead of a fixed pixel height, and we reset the camera
 framing (`camera-orbit="0deg 75deg 105%"`) so `<model-viewer>`'s built-in
 auto-framing has room to fit the entire model, not just part of it.
 
-- File changed: `src/editor/nodes/Model3DNode.tsx`, `src/App.css`
+- File changed: `frontend/src/editor/nodes/Model3DNode.tsx`, `frontend/src/App.css`
   (`.model3d-viewport`).
 
 **Note on file formats:** 3D models on the web really only have one
@@ -443,8 +443,8 @@ y_2` also works, since KaTeX is a general math typesetter.
   call `katex.renderToString(...)` and display the typeset result. The
   node's data, and how it's saved/loaded via `editor.update()` and
   `exportJSON`/`importJSON`, are exactly the same as Milestone 4.
-- Files changed: `src/editor/nodes/EquationNode.tsx` (now uses `katex`
-  + `katex/contrib/mhchem`), `src/App.css` (equation block/editor
+- Files changed: `frontend/src/editor/nodes/EquationNode.tsx` (now uses `katex`
+  + `katex/contrib/mhchem`), `frontend/src/App.css` (equation block/editor
   styling), `package.json` (added `katex` dependency).
 
 ### Verified
@@ -488,8 +488,8 @@ trigger the exact same action.
   that starts with `$` only works while an update is actively running.
   The first version of the toolbar created the node too early and
   silently failed; moving that line inside `editor.update()` fixed it.
-- File added: `src/editor/Toolbar.tsx`. File changed:
-  `src/editor/Editor.tsx` (renders `<Toolbar />`), `src/App.css`
+- File added: `frontend/src/editor/Toolbar.tsx`. File changed:
+  `frontend/src/editor/Editor.tsx` (renders `<Toolbar />`), `frontend/src/App.css`
   (`.toolbar` styling).
 
 ### 2. Equations: no more LaTeX syntax needed, plus a live preview
@@ -512,8 +512,8 @@ worked after pressing Enter.
   showing it to KaTeX. This runs purely at render time (for both the
   saved block and the live preview) — the node itself still only stores
   exactly what you typed.
-- Files changed: `src/editor/nodes/EquationNode.tsx` (added
-  `toKatexSource()`, live preview, plain-text default), `src/App.css`
+- Files changed: `frontend/src/editor/nodes/EquationNode.tsx` (added
+  `toKatexSource()`, live preview, plain-text default), `frontend/src/App.css`
   (`.equation-preview` styling).
 
 ### Verified
@@ -576,7 +576,7 @@ chemistry-related is separate, plain TypeScript that Lexical knows
 nothing about:
 
 ```
-src/editor/chemistry/
+frontend/src/editor/chemistry/
   elements.ts   — the list of real element symbols, used to reject "XYZ"
   formula.ts    — parses a single formula ("Ca(OH)2") into atom counts
   reaction.ts   — parses a full equation into { type, reactants, products }
@@ -644,16 +644,16 @@ document you can edit, delete, and reorder by editing around it).
 
 ### Files Changed
 
-- `src/editor/chemistry/elements.ts`, `formula.ts`, `reaction.ts`,
+- `frontend/src/editor/chemistry/elements.ts`, `formula.ts`, `reaction.ts`,
   `balance.ts`, `format.ts`, `validate.ts`, `toKatex.ts` — new chemistry
   engine, described above.
-- `src/editor/EquationEditorPanel.tsx` — new file. The actual editor UI:
+- `frontend/src/editor/EquationEditorPanel.tsx` — new file. The actual editor UI:
   toolbar, live preview, input, type badge, validation message, balance
   button, undo/redo, cancel/done.
-- `src/editor/nodes/EquationNode.tsx` — simplified to just render
+- `frontend/src/editor/nodes/EquationNode.tsx` — simplified to just render
   `EquationEditorPanel` in edit mode; no chemistry logic lives here
   anymore.
-- `src/App.css` — toolbar/status/toast styling for the new panel.
+- `frontend/src/App.css` — toolbar/status/toast styling for the new panel.
 
 ### Verified
 
@@ -743,13 +743,13 @@ by directly measuring their bounding boxes in the browser.
 
 ### Files Changed
 
-- `src/App.tsx` — wrapped `<Editor />` in a new `.app-body` container.
-- `src/editor/Editor.tsx` — restructured into `.editor-layout`
+- `frontend/src/App.tsx` — wrapped `<Editor />` in a new `.app-body` container.
+- `frontend/src/editor/Editor.tsx` — restructured into `.editor-layout`
   (`.editor-main` + `.editor-sidebar`), moved `<Toolbar />` and
   `<StreamPlugin />` into the sidebar.
-- `src/index.css` — added `html, body, #root { height: 100% }`, needed
+- `frontend/src/index.css` — added `html, body, #root { height: 100% }`, needed
   as the base of the whole full-height chain.
-- `src/App.css` — full rewrite of the layout rules: `.app`,
+- `frontend/src/App.css` — full rewrite of the layout rules: `.app`,
   `.app-title`, `.app-body`, `.editor-layout`, `.editor-main`,
   `.editor-sidebar`, `.sidebar-heading`, and `min-height: 0` fixes on
   every flex container in the chain.
@@ -795,8 +795,8 @@ Two separate problems stacked on top of each other:
 
 ### Files Changed
 
-- `src/editor/nodes/Model3DNode.tsx` — added a `ref` + `"load"`-event `useEffect` calling `updateFraming()`/`jumpCameraToGoal()` on the `<model-viewer>` element; removed `auto-rotate`; added `interaction-prompt="none"`.
-- `src/App.css` — `.model3d-viewport` given a `max-height` alongside its aspect ratio.
+- `frontend/src/editor/nodes/Model3DNode.tsx` — added a `ref` + `"load"`-event `useEffect` calling `updateFraming()`/`jumpCameraToGoal()` on the `<model-viewer>` element; removed `auto-rotate`; added `interaction-prompt="none"`.
+- `frontend/src/App.css` — `.model3d-viewport` given a `max-height` alongside its aspect ratio.
 
 ### Verified
 

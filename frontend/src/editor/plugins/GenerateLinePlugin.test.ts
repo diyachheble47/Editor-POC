@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { composeAgentPrompt, fileRequest, ghostFor, parse, setLooseAgent } from './GenerateLinePlugin'
+import { composeAgentPrompt, fileRequest, ghostFor, parse, setLooseAgent } from './generateLineLogic'
 
 describe('/generate line parsing', () => {
   it('finds nothing in free text or a half-typed type', () => {
