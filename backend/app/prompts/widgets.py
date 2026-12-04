@@ -69,6 +69,10 @@ click / hover picking. Build the model into S.root:
   want extra readouts or a small quiz under the stage. +y is up, +z faces the viewer, units are free and the
   camera fits the model by itself.
 
+Placement: every T3.blob and T3.part needs pos: [x, y, z]. A part with no pos sits at the origin (0, 0, 0), which is the
+ground under the model, so a skull or a roof left without pos ends up at the feet. Work out the height of each part
+first: the head is at the top (the largest y), the feet at the bottom (y near 0). Place parts so they touch.
+
 Quality bar (this is what the teacher is judging): never a handful of boxes or one sphere. Build a recognisable,
 detailed, correctly proportioned model with 25 to 80 named parts, grouped in 2-4 layers that teach (for example
 outside / structure / inside, or crust / mantle / core). Use the right tool for each shape: blob with noise for

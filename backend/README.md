@@ -49,7 +49,8 @@ Failed requests (4xx) are `WARNING`, server errors `ERROR`. A streamed answer is
         chat_store.py        the AI chat saved with a document
         document_generation.py  a whole document, or an edit of one, as a stream
         block_generation.py     one block of a chosen type
-        widget_generation.py    interactive pages and 3D, and the "does this need 3D" check
+        widget_generation.py    interactive pages and 3D, the "does this need 3D" check, and a check that 3D parts sit where they should
+        t3_probe.js             runs AI-written 3D code against a stand-in to find a skull at the feet (needs Node; skipped without it)
         block_parser.py      reads and cleans what the model returns
         relevance.py         drops visuals a topic never mentions
         llm.py, litellm_client.py  talking to the model through the LiteLLM proxy, always one model (tests swap llm.text_stream for a fake)
@@ -62,6 +63,7 @@ Failed requests (4xx) are `WARNING`, server errors `ERROR`. A streamed answer is
         examples/            the worked 3D scenes shown to the model
       utils/             the rest
         db.py                SQLite schema and connection (data/notebook.db)
+        logger.py            logging setup: request ids, console and rotating file
         schemas.py           the request and response models
         sse.py               one Server-Sent Events frame
         export_assets/       print.css for the PDF

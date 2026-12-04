@@ -555,3 +555,96 @@ def test_a_block_the_teacher_picked_is_never_dropped_as_off_topic(client, monkey
     monkeypatch.setattr(svc, "text_stream", fake_model('{"type":"molecule","name":"water"}\n'))
     res = client.post("/ai/generate", json={"type": "molecule", "prompt": "water"})
     assert res.status_code == 200 and res.json()["block"]["type"] == "molecule"
+
+
+# --- 3D parts that were never placed (a skull at the feet) -------------------------------------------------
+
+def test_unplaced_parts_finds_parts_left_at_the_origin():
+    from app.services.widget_generation import unplaced_parts
+
+    code = """
+const R = S.root
+const bone = (n) => ({ name: n })
+T3.blob(R, [0.09, 0.11, 0.1], 0xeee, bone('Cranium'))
+T3.blob(R, [0.06, 0.04, 0.07], 0xeee, Object.assign({ pos: [0, 1.5, 0] }, bone('Mandible')))
+T3.part(R, new THREE.BoxGeometry(1, 1, 1), 0xeee, bone('Vertebra')).position.set(0, 1.2, 0)
+T3.lathe(R, [[0.1, 0.9], [0.2, 1.3]], 0xeee, bone('Torso'))
+const g = T3.group(R, { pos: [0, 1, 0] })
+T3.blob(g, [1, 1, 1], 0xeee, bone('Inside a group'))
+"""
+    assert unplaced_parts(code) == ["Cranium"]
+
+
+def test_unplaced_parts_ignores_brackets_inside_strings():
+    from app.services.widget_generation import unplaced_parts
+
+    code = "T3.blob(S.root, [1, 1, 1], 0xeee, { name: 'Heart (left)', info: 'a ) b', pos: [0, 1, 0] })"
+    assert unplaced_parts(code) == []
+
+
+def test_a_3d_page_with_unplaced_parts_is_asked_for_again(monkeypatch):
+    import asyncio
+    from app.services import llm, widget_generation
+
+    bad = "<div id='s'></div><script>const S=T3.stage('#s');const R=S.root;T3.blob(R,[1,1,1],0xeee,{name:'Skull'})</script>"
+    good = "<div id='s'></div><script>const S=T3.stage('#s');const R=S.root;T3.blob(R,[1,1,1],0xeee,{name:'Skull',pos:[0,1.6,0]})</script>"
+    answers, prompts = [bad, good], []
+
+    async def fake(system, user, **options):
+        prompts.append(user)
+        yield answers.pop(0)
+
+    monkeypatch.setattr(llm, "text_stream", fake)
+    code = asyncio.run(widget_generation.make_widget("3D skeleton", three_d=True))
+    assert code and "pos:[0,1.6,0]" in code
+    assert len(prompts) == 2 and "Skull" in prompts[1] and "pos" in prompts[1]
+
+
+def test_the_last_3d_attempt_is_used_even_if_a_part_has_no_pos(monkeypatch):
+    import asyncio
+    from app.services import llm, widget_generation
+
+    bad = "<div id='s'></div><script>const S=T3.stage('#s');const R=S.root;T3.blob(R,[1,1,1],0xeee,{name:'Skull'})</script>"
+
+    async def fake(system, user, **options):
+        yield bad
+
+    monkeypatch.setattr(llm, "text_stream", fake)
+    assert asyncio.run(widget_generation.make_widget("3D skeleton", three_d=True))
+
+
+def _body(skull_y):
+    parts = "\n".join(f"T3.blob(R, [1,1,1], 0xeee, {{ name: 'Bone {i}', pos: [0, {0.2 * i:.2f}, 0] }})" for i in range(9))
+    return (f"<div id='s'></div><script>const S=T3.stage('#s');const R=S.root;{parts}\n"
+            f"T3.blob(R, [1,1,1], 0xeee, {{ name: 'Skull', pos: [0, {skull_y}, 0] }})</script>")
+
+
+def test_a_skull_low_in_the_body_is_reported():
+    import shutil
+    import pytest
+    from app.services.widget_generation import misplaced_parts, placement_problems
+
+    if not shutil.which("node"):
+        pytest.skip("Node is not installed")
+    assert misplaced_parts(_body(0.1))
+    assert misplaced_parts(_body(1.9)) == []
+    assert placement_problems("<div>no 3D here</div>") == []
+
+
+def test_the_check_applies_even_when_the_prompt_never_said_3d(monkeypatch):
+    import asyncio
+    import shutil
+    import pytest
+    from app.services import llm, widget_generation
+
+    if not shutil.which("node"):
+        pytest.skip("Node is not installed")
+    answers, prompts = [_body(0.1), _body(1.9)], []
+
+    async def fake(system, user, **options):
+        prompts.append(user)
+        yield answers.pop(0)
+
+    monkeypatch.setattr(llm, "text_stream", fake)
+    code = asyncio.run(widget_generation.make_widget("human skeleton", three_d=False))
+    assert code and "y=" not in code and len(prompts) == 2 and "Skull" in prompts[1]
