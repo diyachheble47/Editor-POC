@@ -26,7 +26,7 @@ import { chooseSourceFile, describeSource, knownSources, matchSource, readSource
 import type { SourceFile } from '../ai/sourceFiles'
 import type { GenerateChoice } from '../ai/generateChoices'
 
-import { LINE, SWITCH, ITEMS, FILE_ITEMS, FILE_PHRASE, isLooseAgent, nameOf, loadAgentStyle, saveAgentStyle, setLooseAgent, parse, fileRequest, ghostFor, ghostAt } from './generateLineLogic'
+import { LINE, SWITCH, ITEMS, FILE_PHRASE, isLooseAgent, nameOf, loadAgentStyle, saveAgentStyle, setLooseAgent, parse, fileRequest, ghostFor, ghostAt } from './generateLineLogic'
 import type { Active, AgentStyle, Cmd, Item, Review } from './generateLineLogic'
 import { AgentTemplate, BusyLine, ReviewBar } from './GenerateLineParts'
 import { commandHighlights, reveal, textNodes } from './generateLineDom'
@@ -63,7 +63,7 @@ export function GenerateLinePlugin() {
   const typed = (active?.rest ?? '').trim().toLowerCase()
   const cmd: Cmd = active?.cmd ?? 'generate'
   const parsed = parse(active?.rest ?? '', cmd)
-  const matches = [...ITEMS[cmd], ...(cmd === 'agent' ? FILE_ITEMS : [])].filter(c => !typed || nameOf(c).includes(typed))
+  const matches = ITEMS[cmd].filter(c => !typed || nameOf(c).includes(typed))
   const shown = matches
   // The options are listed while no complete type is on the line; after that the grey text takes over.
   const chipsVisible = !!active && !dismissed && !parsed.choice && shown.length > 0

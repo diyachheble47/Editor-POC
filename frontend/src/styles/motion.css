@@ -10,3 +10,8 @@
   .topbar-share-btn { transition: none; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .rpanel-agent { transition: none; }
+  .rpanel-content > .math-editor-panel,
+  .rpanel-content > .model3d-props-panel { animation: none; }
+}

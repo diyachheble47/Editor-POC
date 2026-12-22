@@ -11,6 +11,9 @@ import { $isMathNode } from '../editor/nodes/math/MathNode'
 import { $getModel3DNodeByKey } from '../editor/nodes/model3d/Model3DNode'
 import type { Model3DDisplayMode } from '../editor/nodes/model3d/Model3DNode'
 
+/** How long the agent takes to slide out (keep in step with .rpanel-agent in right-panel.css). */
+const AGENT_LEAVE_MS = 420
+
 interface RightPanelProps {
   isOpen: boolean
 }
@@ -25,12 +28,36 @@ export function RightPanel({ isOpen }: RightPanelProps) {
   // The agent works on one document; switching documents closes it.
   useEffect(() => { update({ agent: null }) }, [activeDocId, update])
 
+  // Opening a formula or 3D model's panel while the agent is open closes the agent, so the panel
+  // that was asked for shows (the agent would otherwise cover it). Only a new request counts:
+  // opening the agent over an open panel is left alone.
+  const agentOpenRef = useRef(false)
+  agentOpenRef.current = !!agent
+  useEffect(() => {
+    if ((activeMath || activeModel3d) && agentOpenRef.current) update({ agent: null })
+  }, [activeMath, activeModel3d, update])
+
+  // The agent stays on screen while it slides away, so closing it is not a sudden cut.
+  const [shown, setShown] = useState(agent)
+  const [leaving, setLeaving] = useState(false)
+  const shownRef = useRef(shown)
+  shownRef.current = shown
+  useEffect(() => {
+    if (agent) { setShown(agent); setLeaving(false); return }
+    if (!shownRef.current) return
+    setLeaving(true)
+    const t = setTimeout(() => { setShown(null); setLeaving(false) }, AGENT_LEAVE_MS)
+    return () => clearTimeout(t)
+  }, [agent])
+
   return (
     <aside className={`app-sidebar-right${isOpen ? '' : ' closed'}${agent ? ' agent-open' : ''}`} aria-label="Tools">
       <div className="rpanel-inner">
         <div className="rpanel-content">
-          {agent ? (
-            <AgentPanel key={agent.id} session={agent} />
+          {shown ? (
+            <div className={`rpanel-agent${leaving ? ' leaving' : ''}`} inert={leaving}>
+              <AgentPanel key={shown.id} session={shown} />
+            </div>
           ) : activeMath ? (
             <MathEditorPanel />
           ) : activeModel3d ? (

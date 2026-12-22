@@ -7,12 +7,14 @@ import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary'
 import { ListPlugin } from '@lexical/react/LexicalListPlugin'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $createParagraphNode, $createTextNode, $getNodeByKey, $getRoot, $isParagraphNode, $parseSerializedNode } from 'lexical'
+import { $isHeadingNode } from '@lexical/rich-text'
 import type { LexicalEditor, LexicalNode, SerializedLexicalNode } from 'lexical'
 import { useDocument } from '../context/DocumentContext'
 import { useEditorUI } from '../editor/context/EditorUIContext'
 import type { AgentSession } from '../editor/context/EditorUIContext'
 import { editorConfig } from '../editor/EditorConfig'
 import { createAiStreamBuilder } from '../editor/aiStreamBuilder'
+import { followStream } from '../editor/ai/followStream'
 import { buildEditContext, isDocEmpty } from '../editor/ai/editContext'
 import { ApiError, getAiChat, getAiStatus, MAX_AI_CHAT_MESSAGES, saveAiChat, streamAiDocument } from '../storage/api'
 import type { AiKind, AiRequest } from '../storage/api'
@@ -262,6 +264,7 @@ export function AgentPanel({ session }: { session: AgentSession }) {
     push(asked)
     const snapshot = edit ? (scopeKeys ? JSON.stringify(edit.originals) : JSON.stringify(mainEditor.getEditorState().toJSON())) : ''
     const builder = createAiStreamBuilder(target)
+    const stopFollow = direct ? followStream(mainEditor) : () => {}
     if (direct) {
       mainEditor.setEditable(false)
       aiAbortRef.current = () => ai.abort()
@@ -309,6 +312,7 @@ export function AgentPanel({ session }: { session: AgentSession }) {
       }
     }
     const stopped = ai.signal.aborted
+    stopFollow()
     if (direct) {
       aiAbortRef.current = null
       builder.finish()
@@ -323,7 +327,14 @@ export function AgentPanel({ session }: { session: AgentSession }) {
       }
       if (blocksRef.current > 0) {
         markDirty()
-        if (!docTitle.trim() || docTitle === 'Untitled') setTitle(prompt.slice(0, 80))
+        if (!docTitle.trim() || docTitle === 'Untitled') {
+          // The AI opens with a level-1 heading that is the document title; the typed prompt is only the fallback.
+          const aiTitle = mainEditor.getEditorState().read(() => {
+            const h1 = $getRoot().getChildren().find(n => $isHeadingNode(n) && n.getTag() === 'h1')
+            return h1 ? h1.getTextContent().trim() : ''
+          })
+          setTitle((aiTitle || prompt).slice(0, 80))
+        }
       }
       setAiState(failure ? { status: 'error', message: failure } : { status: 'idle', message: null })
     } else {
