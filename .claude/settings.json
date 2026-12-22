@@ -1,5 +1,56 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vitest run:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npx oxlint:*)",
+      "Bash(pytest:*)",
+      "Bash(.venv/bin/python -m pytest:*)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(!.env.sample)",
+      "Read(!.env.template)",
+      "Read(!.env.dist)",
+      "Read(!.env.defaults)"
+    ]
+  },
+  "model": "sonnet",
   "enabledPlugins": {
-    "efficient-browser-use@token-saving-mods": true
+    "efficient-browser-use@token-saving-mods": true,
+    "core@47billion-skills": true,
+    "developer@47billion-skills": true,
+    "context7@anthropic-plugin-directory": true
+  },
+  "extraKnownMarketplaces": {
+    "47billion-skills": {
+      "source": {
+        "source": "github",
+        "repo": "47BResearchEngine/skills"
+      },
+      "autoUpdate": true
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.trail/hook.cjs\" session-start || exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

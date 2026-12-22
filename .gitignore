@@ -32,3 +32,7 @@ dist-ssr
 
 # Vite dep cache
 .vite/
+
+# graft/trail local helpers
+.graft/
+.claude/helpers/graft-*.cjs
