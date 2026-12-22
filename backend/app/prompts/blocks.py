@@ -23,12 +23,14 @@ The allowed blocks are exactly these:
       Only if you need calculations, a cell that starts with = is a spreadsheet formula, e.g. "=SUM(B2:B4)"
       (cells are A1, B2, ...); such a table becomes a spreadsheet grid instead.
 {"type":"html","title":"Pendulum simulator","code":"<p></p>"}
-      an interactive activity (a simulation with sliders, a drag-and-drop game, a poll) or a 3D model the student
-      can rotate and click. Give a clear title and leave code as "<p></p>": the page itself is built separately
-      from the title, so put the idea in the title ("3D human body: skin, skeleton, organs"). ONLY when the teacher
-      asked for something interactive or for 3D, OR when the topic is a physical structure that is clearly better
-      understood by rotating it (anatomy, an organ, a cell, a molecule's shape, a planet or the solar system,
-      a machine, a building, a landform): then add ONE block whose title starts with "3D ". Otherwise never.
+      an interactive page the student can use: a simulation with sliders, a step-through of a process, a
+      drag-and-drop or sorting activity, a calculator for a formula, a quiz game, or a 3D model they can rotate
+      and click. Give a clear, specific title and leave code as "<p></p>": the page itself is built separately
+      from the title, so put the idea in the title ("Faraday's law: move a magnet through a coil and watch the
+      current", "Balance the equation: drag the coefficients"). Use ONE whenever the topic has something a
+      student can explore: a quantity that changes with another, a process with stages, a classification to
+      practise. When the topic is a physical structure (anatomy, an organ, a cell, a molecule's shape, a planet
+      or the solar system, a machine, a building, a landform), add ONE block whose title starts with "3D ".
       At most 2.
 {"type":"tabs","items":[{"title":"1. Modeling","text":"..."},{"title":"2. Texturing","text":"..."}]}
       pills that each reveal a short text: the steps of a process, stages, categories. 2-8 items.

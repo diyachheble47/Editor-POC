@@ -78,15 +78,15 @@ def document_stream(
                 if not is_relevant(block["type"], seen):
                     log.info("dropped off-topic %s block", block["type"])
                     continue
-                # Interactive HTML only when the request itself asks for it, and not too many.
+                # Interactive HTML is welcome in any document, but at most 2.
                 if block["type"] == "html":
                     if go_3d and html_blocks == 0:
                         # The model's own page is replaced by the dedicated 3D build that is already running.
                         log.info("using the dedicated 3D build instead of the inline html block")
                         continue
                     wants_3d = block.get("title", "").upper().startswith("3D")
-                    if html_blocks >= 2 or not (wants_3d or is_relevant("html", topic)):
-                        log.info("dropped unrequested html block")
+                    if html_blocks >= 2:
+                        log.info("dropped html block over the limit of 2")
                         continue
                     html_blocks += 1
                     # A page written inline is small. Build it again with the dedicated HTML prompt (own

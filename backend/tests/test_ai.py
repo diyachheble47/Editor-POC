@@ -310,19 +310,16 @@ def test_html_block_returns_the_widget_or_a_clear_error(client, monkeypatch):  #
     assert client.post("/ai/generate", json={"type": "html", "prompt": ""}).status_code == 422
 
 
-def test_html_block_in_a_document_only_when_interactive_was_asked(client, monkeypatch):  # noqa: F811
+def test_html_block_in_a_document_is_kept_without_being_asked_but_capped_at_two(client, monkeypatch):  # noqa: F811
     import app.services.llm as ai_router
 
     line = json.dumps({"type": "html", "title": "Sim", "code": GOOD_HTML}) + "\n"
     monkeypatch.setenv("LITELLM_API_KEY", "x")
     monkeypatch.setenv("AI_TYPING_DELAY_MS", "0")
-    monkeypatch.setattr(ai_router, "text_stream", fake_model('{"type":"paragraph","text":"hi"}\n' + line))
+    monkeypatch.setattr(ai_router, "text_stream", fake_model('{"type":"paragraph","text":"hi"}\n' + line * 3))
 
-    plain = frames(client.post("/ai/documents", json=BODY))  # "Acids, class 10": nothing interactive asked
-    assert not any(e.get("block", {}).get("type") == "html" for e in plain)
-
-    asked = frames(client.post("/ai/documents", json={**BODY, "description": "include an interactive simulation"}))
-    assert any(e.get("block", {}).get("type") == "html" for e in asked)
+    out = frames(client.post("/ai/documents", json=BODY))  # "Acids, class 10": nothing interactive asked
+    assert sum(1 for e in out if e.get("block", {}).get("type") == "html") == 2
 
 
 def test_sanitize_drawing_keeps_valid_shapes_and_drops_junk():
